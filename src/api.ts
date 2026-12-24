@@ -5,7 +5,7 @@ const sb = createClient(
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
 )
 
-export type Exam = { id: string; year: number; title: string; duration_seconds: number }
+export type Exam = { id: string; year: number; title: string; duration_seconds: number; allow_view_only: boolean }
 export type Question = { number: number; body: string; figure: string | null; choices: { label: string; text: string }[] }
 export type Attempt = {
   attempt_id: string
@@ -26,6 +26,8 @@ async function rpc<T>(fn: string, args?: object): Promise<T> {
 export const listExams = () => rpc<Exam[]>('mock_list_exams')
 export const getAttemptQuestions = (attempt: string) =>
   rpc<Question[]>('mock_get_attempt_questions', { p_attempt: attempt })
+export const getViewQuestions = (exam: string) =>
+  rpc<Question[]>('mock_get_view_questions', { p_exam: exam })
 export const startAttempt = (exam: string, first: string, last: string) =>
   rpc<Attempt>('mock_start_attempt', { p_exam: exam, p_first: first, p_last: last })
 export const getAttempt = (id: string) => rpc<Attempt>('mock_get_attempt', { p_attempt: id })

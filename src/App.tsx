@@ -4,7 +4,7 @@ import { Center, FontSize, Modal, useFontSize } from './ui'
 import { Teacher } from './Teacher'
 import {
   type Attempt, type Exam, type Question,
-  figureSrc, getAttempt, getAttemptQuestions, listExams, saveAnswers, startAttempt, submitAttempt,
+  figureSrc, getAttempt, getViewQuestions, getAttemptQuestions, listExams, saveAnswers, startAttempt, submitAttempt,
 } from './api'
 
 const KEY = 'amc8.attempt'
@@ -21,6 +21,7 @@ export default function App() {
   const [error, setError] = useState('')
   const [booting, setBooting] = useState(true)
   const [teacher, setTeacher] = useState(false)
+  const [viewing, setViewing] = useState<{ exam: Exam; questions: Question[] } | null>(null)
 
   // Resume an in-progress (or just-submitted) attempt after refresh.
   useEffect(() => {
@@ -66,6 +67,17 @@ export default function App() {
     listExams().then(setExams)
   }
 
+  const openView = async (e: Exam) => {
+    setError('')
+    try {
+      setViewing({ exam: e, questions: await getViewQuestions(e.id) })
+    } catch {
+      setExams(await listExams().catch(() => []))
+      setError('Sorry, that exam is no longer available.')
+    }
+  }
+
+  if (viewing) return <Exam_ viewOnly attempt={null} questions={viewing.questions} onExit={() => setViewing(null)} />
   if (teacher) return <Teacher onExit={() => setTeacher(false)} />
   if (booting) return <Center>Loading…</Center>
   if (attempt?.submitted) return <Result a={attempt} onDone={reset} />
@@ -78,10 +90,13 @@ export default function App() {
       {exams && exams.length === 0 && <p>No exam is available right now.</p>}
       <div className="stack">
         {exams?.map((e) => (
-          <button key={e.id} className="card" onClick={() => setPicked(e)}>
-            <strong>{e.title}</strong>
-            <span>25 questions · {Math.round(e.duration_seconds / 60)} minutes</span>
-          </button>
+          <div key={e.id} className="stack">
+            <button className="card" onClick={() => setPicked(e)}>
+              <strong>{e.title}</strong>
+              <span>25 questions · {Math.round(e.duration_seconds / 60)} minutes</span>
+            </button>
+            {e.allow_view_only && <button onClick={() => openView(e)}>View Only</button>}
+          </div>
         ))}
       </div>
       <button className="teacher-link" onClick={() => setTeacher(true)}>Teacher mode</button>
@@ -110,27 +125,31 @@ function NameForm(p: {
   )
 }
 
-function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: Attempt) => void }) {
+function Exam_(p: {
+  attempt: Attempt | null; questions: Question[]; onSubmitted?: (a: Attempt) => void
+  viewOnly?: boolean; onExit?: () => void
+}) {
   const { attempt, questions } = p
-  const [answers, setAnswers] = useState<Answers>(attempt.answers ?? {})
+  const viewOnly = !!p.viewOnly || !attempt
+  const [answers, setAnswers] = useState<Answers>(attempt?.answers ?? {})
   const [idx, setIdx] = useState(0)
   const [overview, setOverview] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const [size, setSize] = useFontSize()
-  const [left, setLeft] = useState(attempt.seconds_left)
-  const deadline = useRef(Date.now() + attempt.seconds_left * 1000)
+  const [left, setLeft] = useState(attempt?.seconds_left ?? 0)
+  const deadline = useRef(Date.now() + (attempt?.seconds_left ?? 0) * 1000)
   const answersRef = useRef(answers)
   answersRef.current = answers
   const submitting = useRef(false)
 
   const submit = useCallback(async () => {
-    if (submitting.current) return
+    if (viewOnly || !attempt || submitting.current) return
     submitting.current = true
     setBusy(true)
     for (let i = 0; i < 5; i++) {
       try {
-        p.onSubmitted(await submitAttempt(attempt.attempt_id, answersRef.current))
+        p.onSubmitted?.(await submitAttempt(attempt.attempt_id, answersRef.current))
         return
       } catch {
         await new Promise((r) => setTimeout(r, 1500))
@@ -138,28 +157,30 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
     }
     submitting.current = false
     setBusy(false)
-  }, [attempt.attempt_id, p])
+  }, [attempt, viewOnly, p])
 
   useEffect(() => {
+    if (viewOnly) return
     const t = setInterval(() => {
       const s = Math.max(0, Math.round((deadline.current - Date.now()) / 1000))
       setLeft(s)
       if (s === 0) submit()
     }, 500)
     return () => clearInterval(t)
-  }, [submit])
+  }, [submit, viewOnly])
 
   // Autosave to the server (debounced); local state is the source while the page is open.
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
+    if (viewOnly || !attempt) return
     const t = setTimeout(() => saveAnswers(attempt.attempt_id, answers).catch(() => {}), 600)
     return () => clearTimeout(t)
-  }, [answers, attempt.attempt_id])
+  }, [answers, attempt, viewOnly])
 
   const q = questions[idx]
   const choose = (label: string) =>
-    setAnswers((a) => {
+    !viewOnly && setAnswers((a) => {
       const n = { ...a }
       if (n[q.number] === label) delete n[q.number]
       else n[q.number] = label
@@ -171,10 +192,14 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
     <div className="exam">
       <header>
         <span className="title">Q {idx + 1} / {questions.length}</span>
-        <span className={'timer' + (left <= 300 ? ' low' : '')}>{fmt(left)}</span>
+        {viewOnly
+          ? <span className="timer">View Only</span>
+          : <span className={'timer' + (left <= 300 ? ' low' : '')}>{fmt(left)}</span>}
         <FontSize size={size} onChange={setSize} />
         <button onClick={() => setOverview(true)}>Overview</button>
-        <button className="primary" onClick={() => setConfirm(true)}>Submit</button>
+        {viewOnly
+          ? <button className="primary" onClick={p.onExit}>Exit</button>
+          : <button className="primary" onClick={() => setConfirm(true)}>Submit</button>}
       </header>
 
       <section className="question">
@@ -185,6 +210,7 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
           {q.choices.map((c) => (
             <button
               key={c.label}
+              disabled={viewOnly}
               className={answers[q.number] === c.label ? 'sel' : ''}
               onClick={() => choose(c.label)}
             >
@@ -212,7 +238,7 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
           </div>
         </Modal>
       )}
-      {confirm && (
+      {confirm && !viewOnly && (
         <Modal onClose={() => setConfirm(false)} title="Submit exam?">
           <p>{unanswered > 0 ? `${unanswered} question(s) are unanswered.` : 'All questions answered.'} You cannot change answers after submitting.</p>
           <div className="row">
