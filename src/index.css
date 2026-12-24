@@ -81,3 +81,9 @@ header button { padding: .45rem .8rem }
 .legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; border: 1px solid; margin: 0 .2rem 0 .6rem; vertical-align: middle }
 .legend i.right { background: #e3f6e8; border-color: #1e9e4a } .legend i.wrong { background: #fde8e9; border-color: #c0262d } .legend i.blank { background: #f0f2f7; border-color: #b8c2d6 }
 nav span { align-self: center; color: #5b6784; font-size: .9rem }
+
+/* ---- fixed header/footer, scrolling middle ---- */
+.exam.fixed { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden }
+.exam.fixed header { position: static; flex: none }
+.exam.fixed nav { position: static; flex: none; border-top: 1px solid #d9dfec }
+.exam.fixed .question { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain }

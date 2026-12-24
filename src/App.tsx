@@ -198,7 +198,7 @@ function Exam_(p: {
   const unanswered = questions.length - questions.filter((x) => answers[x.number]).length
 
   return (
-    <div className="exam">
+    <div className="exam fixed">
       <header>
         <span className="title">Q {idx + 1} / {questions.length}</span>
         {viewOnly
@@ -211,7 +211,7 @@ function Exam_(p: {
           : <button className="primary" onClick={() => setConfirm(true)}>Submit</button>}
       </header>
 
-      <section className="question">
+      <section className="question" key={idx}>
         <p className="qnum">Question {q.number}</p>
         <Tex text={q.body} />
         {q.figure && <img className="figure" src={figureSrc(q.figure)} alt={`Figure for question ${q.number}`} />}
