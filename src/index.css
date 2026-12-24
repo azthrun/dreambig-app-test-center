@@ -1,0 +1,37 @@
+* { box-sizing: border-box }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1a2233; background: #f5f7fb }
+button, input { font: inherit }
+button { padding: .6rem 1rem; border: 1px solid #b8c2d6; border-radius: 8px; background: #fff; cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+button.primary { background: #2f5bea; color: #fff; border-color: #2f5bea }
+input { padding: .7rem; border: 1px solid #b8c2d6; border-radius: 8px; width: 100% }
+.center { max-width: 460px; margin: 0 auto; padding: 2rem 1rem; text-align: center }
+.stack { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem }
+.card { display: flex; flex-direction: column; gap: .2rem; padding: 1rem; text-align: left }
+.card span { color: #5b6784; font-size: .9rem }
+.err { color: #c0262d }
+.score { font-size: 4rem; font-weight: 700; margin: 1rem 0 } .score span { font-size: 1.5rem; color: #5b6784 }
+.exam { max-width: 900px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column }
+header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: .6rem; padding: .6rem 1rem; background: #fff; border-bottom: 1px solid #d9dfec }
+header .title { font-weight: 600; margin-right: auto }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.2rem }
+.timer.low { color: #c0262d }
+.question { flex: 1; padding: 1rem }
+.question { background: #fff; margin: 1rem; border-radius: 12px; font-size: 1.15rem; line-height: 1.5 }
+.qnum { margin: 0 0 .5rem; font-weight: 700; color: #5b6784; font-size: .95rem }
+.tex p { margin: .35rem 0 }
+.tex span { display: inline }
+.figure { display: block; max-width: 100%; margin: 1rem auto }
+.choices { display: flex; flex-direction: column; gap: .6rem; margin-top: 1.2rem }
+.choices button { display: flex; align-items: center; gap: 1rem; text-align: left; font-size: 1.15rem; padding: .6rem 1rem }
+.choices button b { width: 2rem; height: 2rem; display: grid; place-items: center; border: 1px solid #b8c2d6; border-radius: 6px; flex: none }
+.choices button.sel { background: #e6eeff; border-color: #2f5bea }
+.choices button.sel b { background: #2f5bea; color: #fff; border-color: #2f5bea }
+nav { display: flex; justify-content: space-between; padding: 1rem; position: sticky; bottom: 0; background: #f5f7fb }
+.backdrop { position: fixed; inset: 0; background: #0006; display: grid; place-items: center; padding: 1rem; z-index: 5 }
+.modal { background: #fff; border-radius: 12px; padding: 1.2rem; max-width: 460px; width: 100% }
+.modal h2 { margin-top: 0 }
+.row { display: flex; gap: .6rem; justify-content: flex-end }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem }
+.grid button { display: flex; flex-direction: column; align-items: center; padding: .4rem }
+.grid button.done { background: #e6eeff; border-color: #2f5bea }
