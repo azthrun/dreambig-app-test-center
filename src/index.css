@@ -6,6 +6,7 @@ button, input { font: inherit }
 button { padding: .6rem 1rem; border: 1px solid #b8c2d6; border-radius: 8px; background: #fff; cursor: pointer }
 button:disabled { opacity: .45; cursor: default }
 button.primary { background: #2f5bea; color: #fff; border-color: #2f5bea }
+button.viewonly { background: #1f9d55; color: #fff; border-color: #1f9d55 }
 input { padding: .7rem; border: 1px solid #b8c2d6; border-radius: 8px; width: 100% }
 .center { max-width: 460px; margin: 0 auto; padding: 2rem 1rem; text-align: center }
 .stack { display: flex; flex-direction: column; gap: .75rem; margin-top: 1rem }
