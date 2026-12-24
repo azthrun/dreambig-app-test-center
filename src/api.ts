@@ -24,7 +24,8 @@ async function rpc<T>(fn: string, args?: object): Promise<T> {
 }
 
 export const listExams = () => rpc<Exam[]>('mock_list_exams')
-export const getQuestions = (exam: string) => rpc<Question[]>('mock_get_questions', { p_exam: exam })
+export const getAttemptQuestions = (attempt: string) =>
+  rpc<Question[]>('mock_get_attempt_questions', { p_attempt: attempt })
 export const startAttempt = (exam: string, first: string, last: string) =>
   rpc<Attempt>('mock_start_attempt', { p_exam: exam, p_first: first, p_last: last })
 export const getAttempt = (id: string) => rpc<Attempt>('mock_get_attempt', { p_attempt: id })

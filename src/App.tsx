@@ -2,10 +2,33 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Tex } from './Tex'
 import {
   type Attempt, type Exam, type Question,
-  figureSrc, getAttempt, getQuestions, listExams, saveAnswers, startAttempt, submitAttempt,
+  figureSrc, getAttempt, getAttemptQuestions, listExams, saveAnswers, startAttempt, submitAttempt,
 } from './api'
 
 const KEY = 'amc8.attempt'
+const FS_KEY = 'amc8.fontsize'
+type Size = 's' | 'm' | 'l'
+
+function useFontSize(): [Size, (s: Size) => void] {
+  const [size, set] = useState<Size>(() => (localStorage.getItem(FS_KEY) as Size) || 'm')
+  useEffect(() => {
+    document.documentElement.dataset.fs = size
+    localStorage.setItem(FS_KEY, size)
+  }, [size])
+  return [size, set]
+}
+
+function FontSize({ size, onChange }: { size: Size; onChange: (s: Size) => void }) {
+  return (
+    <div className="fs" role="group" aria-label="Text size">
+      {(['s', 'm', 'l'] as Size[]).map((x) => (
+        <button key={x} className={size === x ? 'on' : ''} onClick={() => onChange(x)} aria-label={`Text size ${x}`}>
+          <span style={{ fontSize: x === 's' ? '.8rem' : x === 'm' ? '1rem' : '1.25rem' }}>A</span>
+        </button>
+      ))}
+    </div>
+  )
+}
 type Answers = Record<string, string>
 
 const fmt = (s: number) =>
@@ -27,7 +50,7 @@ export default function App() {
         if (saved) {
           const a = await getAttempt(saved)
           setAttempt(a)
-          if (!a.submitted) setQuestions(await getQuestions(a.exam_id))
+          if (!a.submitted) setQuestions(await getAttemptQuestions(a.attempt_id))
         } else {
           setExams(await listExams())
         }
@@ -46,10 +69,13 @@ export default function App() {
     try {
       const a = await startAttempt(picked.id, first, last)
       localStorage.setItem(KEY, a.attempt_id)
-      setQuestions(await getQuestions(picked.id))
+      setQuestions(await getAttemptQuestions(a.attempt_id))
       setAttempt(a)
-    } catch (e) {
-      setError((e as Error).message)
+    } catch {
+      // Most likely someone else just started this exam (each activation allows one attempt).
+      setPicked(null)
+      setExams(await listExams().catch(() => []))
+      setError('Sorry, that exam is no longer available.')
     }
   }
 
@@ -66,7 +92,8 @@ export default function App() {
   if (picked) return <NameForm exam={picked} error={error} onBack={() => setPicked(null)} onStart={begin} />
   return (
     <Center>
-      <h1>AMC 8 Mock Exam</h1>
+      <h1>Dreambig Test Center</h1>
+      {error && <p className="err">{error}</p>}
       {exams && exams.length === 0 && <p>No exam is available right now.</p>}
       <div className="stack">
         {exams?.map((e) => (
@@ -81,7 +108,13 @@ export default function App() {
 }
 
 function Center({ children }: { children: React.ReactNode }) {
-  return <main className="center">{children}</main>
+  const [size, setSize] = useFontSize()
+  return (
+    <main className="center">
+      <div className="fs-top"><FontSize size={size} onChange={setSize} /></div>
+      {children}
+    </main>
+  )
 }
 
 function NameForm(p: {
@@ -112,6 +145,7 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
   const [overview, setOverview] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [size, setSize] = useFontSize()
   const [left, setLeft] = useState(attempt.seconds_left)
   const deadline = useRef(Date.now() + attempt.seconds_left * 1000)
   const answersRef = useRef(answers)
@@ -166,6 +200,7 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
       <header>
         <span className="title">Q {idx + 1} / {questions.length}</span>
         <span className={'timer' + (left <= 300 ? ' low' : '')}>{fmt(left)}</span>
+        <FontSize size={size} onChange={setSize} />
         <button onClick={() => setOverview(true)}>Overview</button>
         <button className="primary" onClick={() => setConfirm(true)}>Submit</button>
       </header>

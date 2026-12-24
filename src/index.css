@@ -1,4 +1,6 @@
 * { box-sizing: border-box }
+html { font-size: 16px } html[data-fs='s'] { font-size: 14px } html[data-fs='l'] { font-size: 19px }
+html, body { max-width: 100%; overflow-x: hidden }
 body { margin: 0; font-family: system-ui, sans-serif; color: #1a2233; background: #f5f7fb }
 button, input { font: inherit }
 button { padding: .6rem 1rem; border: 1px solid #b8c2d6; border-radius: 8px; background: #fff; cursor: pointer }
@@ -16,7 +18,7 @@ header { position: sticky; top: 0; z-index: 2; display: flex; align-items: cente
 header .title { font-weight: 600; margin-right: auto }
 .timer { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.2rem }
 .timer.low { color: #c0262d }
-.question { flex: 1; padding: 1rem }
+.question { flex: 1; padding: 1rem; min-width: 0 }
 .question { background: #fff; margin: 1rem; border-radius: 12px; font-size: 1.15rem; line-height: 1.5 }
 .qnum { margin: 0 0 .5rem; font-weight: 700; color: #5b6784; font-size: .95rem }
 .tex p { margin: .35rem 0 }
@@ -35,3 +37,29 @@ nav { display: flex; justify-content: space-between; padding: 1rem; position: st
 .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem }
 .grid button { display: flex; flex-direction: column; align-items: center; padding: .4rem }
 .grid button.done { background: #e6eeff; border-color: #2f5bea }
+
+/* ---- responsive: never scroll sideways ---- */
+img, svg { max-width: 100%; height: auto }
+.tex, .question, .choices button span, .card, .modal { overflow-wrap: anywhere; min-width: 0 }
+.tex p { overflow-wrap: anywhere }
+.katex-display { margin: .6rem 0 }
+.katex { max-width: 100% }
+.fs { display: inline-flex; gap: 2px; border: 1px solid #b8c2d6; border-radius: 8px; background: #fff; overflow: hidden; flex: none }
+.fs button { border: 0; border-radius: 0; padding: .25rem .55rem; line-height: 1.2; background: transparent }
+.fs button.on { background: #e6eeff; color: #2f5bea; font-weight: 700 }
+.fs-top { display: flex; justify-content: flex-end; margin-bottom: .5rem }
+header { flex-wrap: wrap; row-gap: .4rem }
+header button { padding: .45rem .8rem }
+.question { font-size: 1.1rem }
+.choices button { font-size: 1.1rem; width: 100% }
+.choices button span { flex: 1; min-width: 0 }
+.choices button b { font-size: .95rem }
+.grid { grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)) }
+.modal { max-height: 90vh; overflow-y: auto }
+@media (max-width: 520px) {
+  header { padding: .5rem .6rem; gap: .4rem }
+  header .title { flex-basis: 100%; margin-right: 0 }
+  .question { margin: .6rem; padding: .8rem }
+  nav { padding: .6rem }
+}
+@media (max-width: 400px) { .katex-display > .katex { font-size: .85em } }
