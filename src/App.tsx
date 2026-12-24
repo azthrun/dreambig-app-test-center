@@ -1,34 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Tex } from './Tex'
+import { Center, FontSize, Modal, useFontSize } from './ui'
+import { Teacher } from './Teacher'
 import {
   type Attempt, type Exam, type Question,
   figureSrc, getAttempt, getAttemptQuestions, listExams, saveAnswers, startAttempt, submitAttempt,
 } from './api'
 
 const KEY = 'amc8.attempt'
-const FS_KEY = 'amc8.fontsize'
-type Size = 's' | 'm' | 'l'
-
-function useFontSize(): [Size, (s: Size) => void] {
-  const [size, set] = useState<Size>(() => (localStorage.getItem(FS_KEY) as Size) || 'm')
-  useEffect(() => {
-    document.documentElement.dataset.fs = size
-    localStorage.setItem(FS_KEY, size)
-  }, [size])
-  return [size, set]
-}
-
-function FontSize({ size, onChange }: { size: Size; onChange: (s: Size) => void }) {
-  return (
-    <div className="fs" role="group" aria-label="Text size">
-      {(['s', 'm', 'l'] as Size[]).map((x) => (
-        <button key={x} className={size === x ? 'on' : ''} onClick={() => onChange(x)} aria-label={`Text size ${x}`}>
-          <span style={{ fontSize: x === 's' ? '.8rem' : x === 'm' ? '1rem' : '1.25rem' }}>A</span>
-        </button>
-      ))}
-    </div>
-  )
-}
 type Answers = Record<string, string>
 
 const fmt = (s: number) =>
@@ -41,6 +20,7 @@ export default function App() {
   const [questions, setQuestions] = useState<Question[]>([])
   const [error, setError] = useState('')
   const [booting, setBooting] = useState(true)
+  const [teacher, setTeacher] = useState(false)
 
   // Resume an in-progress (or just-submitted) attempt after refresh.
   useEffect(() => {
@@ -86,6 +66,7 @@ export default function App() {
     listExams().then(setExams)
   }
 
+  if (teacher) return <Teacher onExit={() => setTeacher(false)} />
   if (booting) return <Center>Loading…</Center>
   if (attempt?.submitted) return <Result a={attempt} onDone={reset} />
   if (attempt) return <Exam_ attempt={attempt} questions={questions} onSubmitted={done} />
@@ -103,17 +84,8 @@ export default function App() {
           </button>
         ))}
       </div>
+      <button className="teacher-link" onClick={() => setTeacher(true)}>Teacher mode</button>
     </Center>
-  )
-}
-
-function Center({ children }: { children: React.ReactNode }) {
-  const [size, setSize] = useFontSize()
-  return (
-    <main className="center">
-      <div className="fs-top"><FontSize size={size} onChange={setSize} /></div>
-      {children}
-    </main>
   )
 }
 
@@ -249,17 +221,6 @@ function Exam_(p: { attempt: Attempt; questions: Question[]; onSubmitted: (a: At
           </div>
         </Modal>
       )}
-    </div>
-  )
-}
-
-function Modal(p: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return (
-    <div className="backdrop" onClick={p.onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>{p.title}</h2>
-        {p.children}
-      </div>
     </div>
   )
 }
