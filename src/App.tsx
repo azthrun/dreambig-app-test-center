@@ -16,6 +16,7 @@ const fmt = (s: number) =>
 export default function App() {
   const [exams, setExams] = useState<Exam[] | null>(null)
   const [picked, setPicked] = useState<Exam | null>(null)
+  const [choosing, setChoosing] = useState<Exam | null>(null)
   const [attempt, setAttempt] = useState<Attempt | null>(null)
   const [questions, setQuestions] = useState<Question[]>([])
   const [error, setError] = useState('')
@@ -69,6 +70,7 @@ export default function App() {
 
   const openView = async (e: Exam) => {
     setError('')
+    setChoosing(null)
     try {
       setViewing({ exam: e, questions: await getViewQuestions(e.id) })
     } catch {
@@ -82,6 +84,16 @@ export default function App() {
   if (booting) return <Center>Loading…</Center>
   if (attempt?.submitted) return <Result a={attempt} onDone={reset} />
   if (attempt) return <Exam_ attempt={attempt} questions={questions} onSubmitted={done} />
+  if (choosing) return (
+    <Center>
+      <h1>{choosing.title}</h1>
+      <div className="stack">
+        <button className="primary" onClick={() => { setPicked(choosing); setChoosing(null) }}>Start Exam</button>
+        <button className="viewonly" onClick={() => openView(choosing)}>View Only</button>
+        <button onClick={() => setChoosing(null)}>Back</button>
+      </div>
+    </Center>
+  )
   if (picked) return <NameForm exam={picked} error={error} onBack={() => setPicked(null)} onStart={begin} />
   return (
     <Center>
@@ -90,13 +102,10 @@ export default function App() {
       {exams && exams.length === 0 && <p>No exam is available right now.</p>}
       <div className="stack">
         {exams?.map((e) => (
-          <div key={e.id} className="stack">
-            <button className="card" onClick={() => setPicked(e)}>
-              <strong>{e.title}</strong>
-              <span>25 questions · {Math.round(e.duration_seconds / 60)} minutes</span>
-            </button>
-            {e.allow_view_only && <button onClick={() => openView(e)}>View Only</button>}
-          </div>
+          <button key={e.id} className="card" onClick={() => (e.allow_view_only ? setChoosing(e) : setPicked(e))}>
+            <strong>{e.title}</strong>
+            <span>25 questions · {Math.round(e.duration_seconds / 60)} minutes</span>
+          </button>
         ))}
       </div>
       <button className="teacher-link" onClick={() => setTeacher(true)}>Teacher mode</button>
