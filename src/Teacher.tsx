@@ -133,7 +133,7 @@ function ReviewView(p: { token: string; id: string; onBack: () => void; onExpire
     return !a ? 'blank' : !k ? 'done' : a === k ? 'right' : 'wrong'
   }
   return (
-    <div className="exam">
+    <div className="exam fixed">
       <header>
         <span className="title">{r.first_name} {r.last_name} · Q {idx + 1} / {r.questions.length}</span>
         {r.submitted && r.score != null && <span className="timer">{r.score} / 25</span>}
@@ -142,7 +142,7 @@ function ReviewView(p: { token: string; id: string; onBack: () => void; onExpire
         <button onClick={p.onBack}>Back</button>
       </header>
 
-      <section className="question">
+      <section className="question" key={idx}>
         <p className="qnum">Question {q.number} · {!mine ? 'No answer' : right ? (mine === right ? 'Correct' : 'Wrong') : 'Answered'}</p>
         <Tex text={q.body} />
         {q.figure && <img className="figure" src={figureSrc(q.figure)} alt={`Figure for question ${q.number}`} />}
