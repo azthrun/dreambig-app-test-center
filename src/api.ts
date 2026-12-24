@@ -37,3 +37,23 @@ export const submitAttempt = (id: string, answers: Record<string, string>) =>
 /** questions.figure holds raw SVG markup (or a data/http image URL). It is shown through <img>, never injected as HTML. */
 export const figureSrc = (f: string) =>
   f.trimStart().startsWith('<svg') ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f)}` : f
+
+// ---- Teacher mode (password is checked on the server; the token is kept per tab only) ----
+export type LoginResult =
+  | { ok: true; token: string }
+  | { ok: false; reason: 'wrong' | 'locked' | 'not_set'; locked_seconds?: number; attempts_left?: number }
+export type AttemptRow = {
+  id: string; first_name: string; last_name: string; exam_title: string
+  started_at: string; submitted_at: string | null; score: number | null; answered: number
+  status: 'submitted' | 'in_progress' | 'expired'
+}
+export type Review = {
+  first_name: string; last_name: string; exam_title: string; score: number | null; submitted: boolean
+  answers: Record<string, string>; key: Record<string, string>; questions: Question[]
+}
+export const teacherLogin = (password: string) => rpc<LoginResult>('mock_teacher_login', { p_password: password })
+export const teacherLogout = (token: string) => rpc<null>('mock_teacher_logout', { p_token: token })
+export const teacherList = (token: string, offset: number, limit = 10) =>
+  rpc<{ total: number; rows: AttemptRow[] }>('mock_teacher_list_attempts', { p_token: token, p_limit: limit, p_offset: offset })
+export const teacherReview = (token: string, attempt: string) =>
+  rpc<Review>('mock_teacher_get_review', { p_token: token, p_attempt: attempt })
